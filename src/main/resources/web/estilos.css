@@ -1,0 +1,214 @@
+:root {
+    --fundo: #f5f7f6;
+    --superficie: #ffffff;
+    --texto: #1f2a26;
+    --suave: #5d6b66;
+    --borda: #d6dfdb;
+    --destaque: #1b6b4a;
+    --perigo: #a32e2e;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--fundo);
+    color: var(--texto);
+    font-family: system-ui, sans-serif;
+    line-height: 1.4;
+}
+
+header {
+    padding: 20px 16px;
+    background: var(--destaque);
+    color: #ffffff;
+}
+
+header h1,
+header p {
+    max-width: 960px;
+    margin: 0 auto;
+}
+
+nav,
+main {
+    max-width: 992px;
+    margin: 0 auto;
+    padding: 0 16px;
+}
+
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 16px;
+}
+
+main {
+    padding-bottom: 32px;
+}
+
+h2 {
+    font-size: 1.1rem;
+}
+
+button {
+    padding: 8px 14px;
+    border: 1px solid var(--destaque);
+    border-radius: 6px;
+    background: var(--destaque);
+    color: #ffffff;
+    font: inherit;
+    cursor: pointer;
+}
+
+button.secundario,
+nav button {
+    background: var(--superficie);
+    color: var(--destaque);
+}
+
+button.perigo {
+    border-color: var(--perigo);
+    background: var(--superficie);
+    color: var(--perigo);
+}
+
+nav button[aria-current="page"] {
+    background: var(--destaque);
+    color: #ffffff;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 3px solid #e0a100;
+    outline-offset: 1px;
+}
+
+form[id] {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin: 16px 0;
+    padding: 16px;
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    background: var(--superficie);
+}
+
+form[id] h2,
+form[id] .largo,
+form[id] > .acoes {
+    grid-column: 1 / -1;
+}
+
+form[id] h2 {
+    margin: 0;
+}
+
+label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    color: var(--suave);
+    font-size: 0.9rem;
+}
+
+input,
+select,
+textarea {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid var(--borda);
+    border-radius: 6px;
+    background: var(--superficie);
+    color: var(--texto);
+    font: inherit;
+    font-size: 1rem;
+}
+
+textarea {
+    resize: vertical;
+    font-family: ui-monospace, monospace;
+}
+
+.acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+/* Em telas estreitas, a tabela rola dentro da própria caixa */
+.tabela {
+    overflow-x: auto;
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    background: var(--superficie);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th,
+td {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--borda);
+    text-align: left;
+    vertical-align: middle;
+}
+
+tr:last-child td {
+    border-bottom: none;
+}
+
+td .acoes {
+    flex-wrap: nowrap;
+}
+
+td button {
+    padding: 4px 10px;
+    white-space: nowrap;
+}
+
+.vazio,
+.dica {
+    color: var(--suave);
+}
+
+#mensagem {
+    margin: 16px 0 0;
+    padding: 10px 14px;
+    border: 1px solid;
+    border-radius: 6px;
+}
+
+#mensagem.sucesso {
+    border-color: var(--destaque);
+    background: #e5f3ec;
+}
+
+#mensagem.erro {
+    border-color: var(--perigo);
+    background: #fbeaea;
+}
+
+dialog {
+    width: min(640px, 92vw);
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+}
+
+pre {
+    max-height: 60vh;
+    overflow: auto;
+    padding: 12px;
+    background: var(--fundo);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
