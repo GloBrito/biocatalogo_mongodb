@@ -1,0 +1,18 @@
+# Arquivos gerados pelo build
+target/
+
+# Variáveis de ambiente e credenciais (nunca devem ir para o repositório)
+.env
+*.env
+
+# Configurações de IDE
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
