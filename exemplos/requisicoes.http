@@ -1,0 +1,199 @@
+# Roteiro de demonstração do BioCatálogo com MongoDB.
+# Feito para a extensão REST Client do VS Code.
+# Execute as requisições de cima para baixo, com a aplicação rodando e o banco vazio.
+# Os ids gerados pelo MongoDB são reaproveitados automaticamente pelas variáveis {{...}}.
+
+@base = http://localhost:8080
+
+### 1. Criar organismo (Homo sapiens)
+# @name humano
+POST {{base}}/organismos
+Content-Type: application/json
+
+{
+  "nomeCientifico": "Homo sapiens",
+  "nomeComum": "Humano",
+  "grupo": "EUKARYA"
+}
+
+### 2. Criar organismo (Escherichia coli)
+# @name bacteria
+POST {{base}}/organismos
+Content-Type: application/json
+
+{
+  "nomeCientifico": "Escherichia coli",
+  "grupo": "BACTERIA"
+}
+
+### 3. Criar sequência de proteína, com atributos e anotações embutidos
+# @name proteina
+POST {{base}}/sequencias
+Content-Type: application/json
+
+{
+  "tipo": "PROTEINA",
+  "codigoAcesso": "PROT-001",
+  "descricao": "Insulina humana, cadeia A",
+  "residuos": "GIVEQCCTSICSLYQLENYCN",
+  "organismoId": "{{humano.response.body.$.id}}",
+  "atributos": {
+    "cadeia": "A",
+    "gene": "INS"
+  },
+  "anotacoes": [
+    {
+      "nome": "ponte dissulfeto interna",
+      "inicio": 6,
+      "fim": 11,
+      "descricao": "Liga as cisteínas das posições 6 e 11"
+    }
+  ]
+}
+
+### 4. Criar sequência de DNA, com outros atributos
+# @name dna
+POST {{base}}/sequencias
+Content-Type: application/json
+
+{
+  "tipo": "DNA",
+  "codigoAcesso": "DNA-001",
+  "descricao": "Fragmento ilustrativo de DNA",
+  "residuos": "ATGGCCATTGTAATGGGCCGCTGAAAGGGTGCCCGATAG",
+  "organismoId": "{{bacteria.response.body.$.id}}",
+  "atributos": {
+    "fita": "codificante",
+    "temperatura de cultivo": "37 °C"
+  },
+  "anotacoes": [
+    { "nome": "códon de início", "inicio": 1, "fim": 3 }
+  ]
+}
+
+### 5. Criar sequência de RNA, sem atributos nem anotações
+# @name rna
+POST {{base}}/sequencias
+Content-Type: application/json
+
+{
+  "tipo": "RNA",
+  "codigoAcesso": "RNA-001",
+  "descricao": "Fragmento ilustrativo de RNA",
+  "residuos": "AUGGCCAUUGUAAUG",
+  "organismoId": "{{bacteria.response.body.$.id}}"
+}
+
+### 6. Criar estudo sobre a insulina
+# @name estudoInsulina
+POST {{base}}/estudos
+Content-Type: application/json
+
+{
+  "titulo": "Caracterização da insulina",
+  "descricao": "Estudo de exemplo",
+  "pesquisadorResponsavel": "Pesquisadora Exemplo",
+  "dataInicio": "2026-03-01"
+}
+
+### 7. Criar estudo sobre conteúdo GC
+# @name estudoGc
+POST {{base}}/estudos
+Content-Type: application/json
+
+{
+  "titulo": "Conteúdo GC em fragmentos bacterianos",
+  "pesquisadorResponsavel": "Pesquisador Exemplo",
+  "dataInicio": "2026-08-10"
+}
+
+### 8. Vincular a proteína ao estudo da insulina (N..N)
+PUT {{base}}/estudos/{{estudoInsulina.response.body.$.id}}/sequencias/{{proteina.response.body.$.id}}
+
+### 9. Vincular o DNA ao estudo da insulina
+PUT {{base}}/estudos/{{estudoInsulina.response.body.$.id}}/sequencias/{{dna.response.body.$.id}}
+
+### 10. Vincular o DNA também ao estudo de conteúdo GC
+PUT {{base}}/estudos/{{estudoGc.response.body.$.id}}/sequencias/{{dna.response.body.$.id}}
+
+### 11. Listar organismos
+GET {{base}}/organismos
+
+### 12. Buscar uma sequência com suas métricas
+GET {{base}}/sequencias/{{dna.response.body.$.id}}
+
+### 13. Listar as sequências de um organismo (1..N)
+GET {{base}}/organismos/{{bacteria.response.body.$.id}}/sequencias
+
+### 14. Listar as sequências de um estudo (N..N)
+GET {{base}}/estudos/{{estudoInsulina.response.body.$.id}}/sequencias
+
+### 15. Listar os estudos de uma sequência (N..N)
+GET {{base}}/sequencias/{{dna.response.body.$.id}}/estudos
+
+### 16. Resumo calculado por agregação
+GET {{base}}/estatisticas
+
+### 17. Atualizar organismo
+PUT {{base}}/organismos/{{bacteria.response.body.$.id}}
+Content-Type: application/json
+
+{
+  "nomeCientifico": "Escherichia coli",
+  "nomeComum": "E. coli",
+  "grupo": "BACTERIA"
+}
+
+### 18. Atualizar sequência, acrescentando um atributo
+PUT {{base}}/sequencias/{{rna.response.body.$.id}}
+Content-Type: application/json
+
+{
+  "tipo": "RNA",
+  "codigoAcesso": "RNA-001",
+  "descricao": "Fragmento de RNA revisado",
+  "residuos": "AUGGCCAUUGUAAUGGGC",
+  "organismoId": "{{bacteria.response.body.$.id}}",
+  "atributos": {
+    "revisado": "sim"
+  }
+}
+
+### 19. Atualizar estudo (os vínculos são preservados)
+PUT {{base}}/estudos/{{estudoGc.response.body.$.id}}
+Content-Type: application/json
+
+{
+  "titulo": "Conteúdo GC em Escherichia coli",
+  "pesquisadorResponsavel": "Pesquisador Exemplo",
+  "dataInicio": "2026-08-10"
+}
+
+### 20. Erro esperado 400: símbolo inválido para DNA
+POST {{base}}/sequencias
+Content-Type: application/json
+
+{
+  "tipo": "DNA",
+  "codigoAcesso": "DNA-ERRO",
+  "residuos": "ATGXXX",
+  "organismoId": "{{humano.response.body.$.id}}"
+}
+
+### 21. Erro esperado 409: organismo com sequências não pode ser removido
+DELETE {{base}}/organismos/{{humano.response.body.$.id}}
+
+### 22. Erro esperado 404: recurso inexistente
+GET {{base}}/estudos/000000000000000000000000
+
+### 23. Desvincular a proteína do estudo da insulina
+DELETE {{base}}/estudos/{{estudoInsulina.response.body.$.id}}/sequencias/{{proteina.response.body.$.id}}
+
+### 24. Remover estudo
+DELETE {{base}}/estudos/{{estudoGc.response.body.$.id}}
+
+### 25. Remover a proteína
+DELETE {{base}}/sequencias/{{proteina.response.body.$.id}}
+
+### 26. Remover o organismo, agora sem sequências
+DELETE {{base}}/organismos/{{humano.response.body.$.id}}
