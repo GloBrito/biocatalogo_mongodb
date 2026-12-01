@@ -443,7 +443,7 @@ Os comandos abaixo funcionam no Linux, no macOS e no Windows.
 ### 1. Clonar o repositório
 
 ```bash
-git clone https://github.com/GloBrito/biocatalogo-mongodb.git
+git clone https://github.com/GloBrito/biocatalogo_mongodb.git
 cd biocatalogo-mongodb
 ```
 
@@ -700,7 +700,7 @@ Todos os erros da API seguem o mesmo formato:
 
 ## Evolução em relação à versão relacional
 
-Este projeto evoluiu da [BioCatálogo API](https://github.com/GloBrito/biocatalogo-api), de mesma autoria, que usa o banco relacional embarcado H2. O histórico de commits foi preservado.
+Este projeto evoluiu da [BioCatálogo API](https://github.com/GloBrito/biocatalogo-api), de mesma autoria, que usa o banco relacional embarcado H2. O histórico de commits não pôde ser preservado.
 
 | Aspecto | Versão relacional (H2) | Esta versão (MongoDB) |
 |---|---|---|
